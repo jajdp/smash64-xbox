@@ -2,6 +2,15 @@
 
 All notable changes to this recipe. Dates are `YYYY-MM-DD`.
 
+## 1.0.6 — 2026-12-26
+
+### Changed
+
+- **It has now been played on an Xbox Series S, and it runs well.** The README used to say that console
+  had never been tried, because it had not. It is the same package as on the Series X, with nothing
+  changed for it. Over three minutes of the one-player mode, the game's own log gives 59.8 FPS on
+  average, with the HD texture pack on. The recipe and the tools are the same as in 1.0.5.
+
 ## 1.0.5 — 2026-11-03
 
 ### Changed
