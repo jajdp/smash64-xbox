@@ -12,6 +12,8 @@ es.
 
 No es una teoría: se ha jugado en dos Xbox Series X desde el 2026-09-20, a 59,9 cuadros por segundo con el paquete de texturas HD, y en una Series S desde diciembre de 2026, a 59,8.
 
+**Para compilarlo e instalarlo: [docs/INSTALL.es.md](docs/INSTALL.es.md)**, de una carpeta vacía al juego en la consola.
+
 ## En qué consola se probó
 
 **En una Xbox Series X y en una Xbox Series S**, las dos en modo desarrollador.
@@ -26,50 +28,53 @@ No es una teoría: se ha jugado en dos Xbox Series X desde el 2026-09-20, a 59,9
 
 | | |
 |---|---|
-| `patches/01-package-all-tiles.patch` | Nuestro único cambio al CMake del autor: la lista de mosaicos era un conjunto fijo de seis nombres, y pasa a ser un glob de toda la carpeta `Assets/`, para que ningún mosaico se quede fuera del paquete en silencio |
-| `package/Package.appxmanifest` | El manifiesto tal como quedó, con la identidad en blanco (`CHANGE-ME`) |
-| `tools/` | `ssb_empaquetar.ps1` y `ssb_parche_uwp.py`: compilar, empaquetar, firmar y generar los mosaicos desde tus propias imágenes |
-| `docs/` | El paso a paso, en inglés y español, con las trampas del lado de la consola |
+| `tools/` | Cuatro guiones que van de una carpeta vacía a un paquete firmado y los datos del juego: descargan, compilan, empaquetan y leen tu ROM, con todo en la versión exacta con la que esto se probó |
+| `patches/01-package-all-tiles.patch` | Nuestro único cambio al CMake del autor: la lista de mosaicos era un conjunto fijo de seis nombres, y pasa a ser la carpeta `Assets/` entera, para que ningún mosaico se quede fuera del paquete en silencio |
+| `docs/` | [El paso a paso](docs/INSTALL.es.md), [cómo funciona](docs/HOW-IT-WORKS.es.md), [las versiones exactas](docs/DEPENDENCIES.es.md) y [las imágenes del paquete](docs/ASSETS.es.md), en inglés y español |
 
-## Qué **no** hay
+## Qué **no** hay aquí
 
-Ninguna ROM, ningún archivo `.o2r`, ningún binario compilado, ningún paquete y **ningún código del
-autor** más allá de las seis líneas de contexto que necesita el parche. Ningún arte: los mosaicos de
-la consola de verdad se hicieron con el arte del propio juego. Ningún certificado de firma.
+Ni ROM, ni archivo `.o2r`, ni binario compilado, ni paquete, y **ningún código del autor** más allá de las
+seis líneas de contexto que necesita el parche. Tampoco arte, ni certificado de firma.
 
 ## Qué hace falta antes
 
 | | |
 |---|---|
-| El proyecto del juego | [JRickey/BattleShip](https://github.com/JRickey/BattleShip), rama `codex/uwp-perf-trace` (el commit `1a9c03e` es el que se usó aquí), **compilando y corriendo antes en tu PC** |
-| Tu propia ROM | El proyecto extrae sus datos él mismo, en tu máquina |
-| Visual Studio | 2022 con la carga de trabajo de C++ para UWP |
-| Python 3 | Para generar los mosaicos. Solo biblioteca estándar |
-| Una Xbox en modo desarrollador | Y un certificado para firmar ([`docs/INSTALL.es.md`](docs/INSTALL.es.md)) |
+| Un PC | Con Windows 10 u 11, Git, Python 3 y Visual Studio 2022. [INSTALL.es.md](docs/INSTALL.es.md) dice qué partes de él |
+| Tu propia ROM | *Super Smash Bros.*, la versión americana 1.0. Los datos del juego salen de ella, en tu PC |
+| Una Xbox | En modo desarrollador |
 
 ## Qué hubo que resolver
 
-Estas son las cosas que costaron tiempo, y ninguna está en el README del autor:
+Esto es lo que costó tiempo, y nada de ello está en el README del autor. Los guiones ya se ocupan de todo:
 
 | | Síntoma | Arreglo |
 |---|---|---|
-| 1 | Cuál es la rama que hay que compilar no es evidente | `codex/uwp-perf-trace` es un superconjunto de la rama de UWP sin más: es la que lleva el objetivo UWP *y* la instrumentación de rendimiento que usó el autor. La rama llamada `xbox` **no** es la que hay que compilar. |
-| 2 | Mover el árbol de compilación rompe los pasos personalizados de una forma que se esconde | Un árbol de CMake con el generador de Visual Studio guarda su ruta absoluta en cientos de archivos. En un paso personalizado con carpeta de trabajo, CMake escribe `cd <carpeta>` y, en la línea siguiente, **la letra de unidad suelta**. Esa línea no lleva ruta, así que una búsqueda y reemplazo por ruta no la ve y el paso corre en el disco viejo. Aquí rompió `GenerateCreditsAssets` con «No such file or directory». |
+| 1 | Iba a 41 FPS en una Series X | Hay dos ramas UWP, y nada dice cuál se compila. `codex/uwp-perf-trace` es toda `codex/uwp-xbox` más once cambios: con ella los sombreadores se preparan al arrancar el juego, y no en mitad de una pelea, y sube a 59,9 |
+| 2 | `Could not clone vcpkg`, con vcpkg ahí mismo | El entorno de Visual Studio puede dejar `VCPKG_ROOT` apuntando a su propia copia, que no es un clon de Git, y el proyecto la rechaza. Se le pone la de dentro de la carpeta del juego |
+| 3 | El proyecto compila con el vcpkg que haya ese día | Se le da el que se probó |
+| 4 | La compilación se para porque Python no tiene `PIL` | El proyecto dibuja dos imágenes pequeñas con Pillow mientras se compila. Se le hace un Python aparte que lo lleva, y el tuyo no se toca |
+| 5 | Al empaquetar se para con `APPX3207` si una imagen pasa de 200 KB | Es una regla de la Tienda, y la consola no la tiene: esa comprobación se apaga |
 
 ## Créditos y licencia
 
-**Casi nada de lo que hace que esto funcione es nuestro.** Este repositorio es una receta que une el trabajo de otros; sin cualquiera de estas piezas no habría port.
+**Casi nada de lo que hace funcionar esto es nuestro.** Este repositorio es una receta que junta trabajo de otros; sin cualquiera de estas piezas no habría port.
 
-| Qué hace | Quién lo hizo | Licencia |
+| Qué hace | De quién es | Licencia |
 |---|---|---|
-| **[BattleShip](https://github.com/JRickey/BattleShip)** — el port a PC de *Super Smash Bros.*, **incluido su trabajo de UWP** | **JRickey** | see the project |
+| **[BattleShip](https://github.com/JRickey/BattleShip)** — el port de *Super Smash Bros.* a PC, **con todo su trabajo de UWP** | **JRickey** y colaboradores | MIT, para lo que es propio del port |
+| **[ssb-decomp-re](https://github.com/VetriTheRetri/ssb-decomp-re)** — la decompilación que hay debajo | **VetriTheRetri** y colaboradores | ninguna declarada |
+| **[libultraship](https://github.com/Kenix3/libultraship)** — lo que hace de Nintendo 64: gráficos, sonido y mandos | **Kenix3** y colaboradores, en el fork de **JRickey** | MIT |
+| **[Torch](https://github.com/HarbourMasters/Torch)** — convierte la ROM en el archivo que lee el juego | **Lywx** y colaboradores, en el fork de **JRickey** | MIT |
+| **[uwp-dep](https://github.com/worleydl/uwp-dep)** — SDL2, GLFW, libuwp y Mesa, hechas para UWP | las reúne **Daniel Worley**; Mesa para UWP, de **aerisarn** | cada una la suya: zlib, zlib, zlib y MIT. Lleva además `dxil.dll`, de Microsoft, con las condiciones de Microsoft |
+| **[SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB)** — los mandos que reconoce | sus colaboradores | zlib |
+| **[Montserrat](https://github.com/JulietaUla/Montserrat)** e **[Inconsolata](https://github.com/cyrealtype/Inconsolata)** — las letras del menú | sus autores | SIL OFL 1.1 |
+| **Las bibliotecas con las que se compilan el juego y su herramienta** — Dear ImGui, spdlog, fmt, nlohmann-json, libzip, zlib, bzip2, tinyxml2, yaml-cpp, GLEW, HIDAPI, stb, thread-pool y Prism | sus autores | MIT, BSD, zlib o dominio público; el texto de cada una viene con ella al descargarla |
+| **[SSB Reloaded](https://github.com/GhostlyDark/SSB-Reloaded)** — las texturas en alta con las que se jugó. Opcionales, y no van en el paquete | **GhostlyDark** | ver el proyecto |
 
-**La receta de empaquetado, las herramientas y esta documentación** son de **Recompilaciones**.
+**La receta de empaquetado, los guiones y esta documentación** son de **Recompilaciones**, bajo la [licencia MIT](LICENSE).
 
-
-El port es de **JRickey/BattleShip**, bajo MIT. La receta de empaquetado, las herramientas y esta
-documentación son de **Recompilaciones**, bajo la [licencia MIT](LICENSE).
-
-*Super Smash Bros.* es © Nintendo. Este proyecto no está afiliado con ellos, ni con Microsoft, ni con el autor
-del port, y no distribuye nada que les pertenezca — ver [`NOTICE.es.md`](NOTICE.es.md). Los
-titulares de derechos pueden escribir a **jajdpmail@gmail.com**.
+*Super Smash Bros.* es © Nintendo / HAL Laboratory. Este proyecto no está afiliado con ellos, ni con Microsoft, ni con los
+autores de los proyectos de arriba, y no distribuye nada que les pertenezca: ver
+[`NOTICE.es.md`](NOTICE.es.md). Los titulares de derechos pueden escribir a **jajdpmail@gmail.com**.

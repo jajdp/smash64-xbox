@@ -1,8 +1,7 @@
 diff --git a/uwp/CMakeLists.txt b/uwp/CMakeLists.txt
-index 8626e65..f45fca1 100644
 --- a/uwp/CMakeLists.txt
 +++ b/uwp/CMakeLists.txt
-@@ -46,14 +46,10 @@ set_source_files_properties(${BIN_DEPS} PROPERTIES
+@@ -46,14 +46,9 @@ set_source_files_properties(${BIN_DEPS} PROPERTIES
      VS_DEPLOYMENT_LOCATION "."
  )
  
@@ -14,10 +13,9 @@ index 8626e65..f45fca1 100644
 -    Assets/StoreLogo.png
 -    Assets/Wide310x150Logo.scale-200.png
 -)
-+# Los mosaicos los genera identidad-visual.py a partir del manifiesto, y son mas de los
-+# seis que traia la lista fija: se toma la carpeta entera para que ninguno se quede fuera.
-+file(GLOB PKG_ASSETS_GLOB "${CMAKE_CURRENT_SOURCE_DIR}/Assets/*.png")
-+set(PKG_ASSETS ${PKG_ASSETS_GLOB})
++# Every PNG in Assets\, whatever its name: with a fixed list, any image added later (a splash screen, the 100% size of a
++# tile) stays out of the package without a word.
++file(GLOB PKG_ASSETS CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/Assets/*.png")
  set_source_files_properties(${PKG_ASSETS} PROPERTIES
      VS_DEPLOYMENT_CONTENT TRUE
      VS_DEPLOYMENT_LOCATION "Assets"

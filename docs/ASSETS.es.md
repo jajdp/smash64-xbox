@@ -1,47 +1,30 @@
-# Los mosaicos del paquete — los trece archivos que pones tú
+# Las imágenes del paquete
 
 *(English: [ASSETS.md](ASSETS.md))*
 
-Este repositorio **no lleva arte**. Los mosaicos de la consola de verdad se hicieron con el arte de
-*Super Smash Bros.*, que es de Nintendo, así que no están aquí y `package/Assets/` está vacía a
-propósito ([`../NOTICE.es.md`](../NOTICE.es.md)).
+**Aquí no hay nada que tengas que hacer.** El paquete sale con las seis imágenes que ya trae la rama del autor: el icono y sus
+variantes. Este repositorio no pone ninguna: las de la consola de verdad se hicieron con el arte de *Super Smash Bros.*, que es de
+Nintendo ([`../NOTICE.es.md`](../NOTICE.es.md)).
 
-Pones trece archivos PNG en una carpeta tuya y la pasas con `--tiles`. `ssb_empaquetar.ps1` comprueba
-los trece, por nombre y por cabecera PNG, y se detiene con la lista de lo que falte en vez de armar
-un paquete que la consola enseñe sin icono.
+## Poner las tuyas
 
-## Los trece, con las medidas que se usaron
+1. Copia tus PNG en `C:\smash64\game\uwp\Assets`, con los nombres de la tabla. Los que ya tenía el autor se sustituyen.
+2. Vuelve a hacer el paquete, el paso 5 de [INSTALL.es.md](INSTALL.es.md#5-el-paquete), con un `-Version` **más alto**: con el mismo, la
+   consola se queda con las imágenes de antes.
 
-| Archivo | Medida | Qué hace la consola con él |
+| Archivo | Tamaño | Qué hace la consola con él |
 |---|---|---|
-| `Square150x150Logo.png` | 150×150 | **El mosaico que se ve de verdad** en Mis juegos y aplicaciones |
-| `Square150x150Logo.scale-200.png` | 300×300 | El mismo al 200 %, que es el que coge un panel en 4K |
-| `SplashScreen.png` | 620×300 | **La pantalla de carga**, la otra imagen que se ve de verdad |
-| `SplashScreen.scale-200.png` | 1240×600 | La misma al 200 % |
-| `Square44x44Logo.png` | 44×44 | Icono pequeño, en listas |
-| `Square44x44Logo.scale-200.png` | 88×88 | El mismo al 200 % |
-| `Square44x44Logo.targetsize-24_altform-unplated.png` | 24×24 | Icono pequeño sin placa detrás |
-| `StoreLogo.png` | 50×50 | El `<Logo>` del manifiesto |
-| `StoreLogo.scale-200.png` | 100×100 | El mismo al 200 % |
-| `LockScreenLogo.png` | 24×24 | Se declara por completitud; una consola no lo usa |
-| `LockScreenLogo.scale-200.png` | 48×48 | Ídem |
-| `Wide310x150Logo.png` | 310×150 | El mosaico ancho: se declara en el manifiesto y la consola **no lo dibuja** |
-| `Wide310x150Logo.scale-200.png` | 620×300 | Ídem |
+| `Square150x150Logo.scale-200.png` | 300×300 | **El mosaico que se ve** en Mis juegos y aplicaciones. El autor trae uno |
+| `SplashScreen.scale-200.png` | 1240×600 | **La pantalla de carga.** El autor no trae ninguna: si este archivo está, `empaquetar.ps1` la declara en el manifiesto |
+| `Square44x44Logo.scale-200.png` | 88×88 | El icono pequeño, en las listas. El autor trae uno |
+| `StoreLogo.png` | 50×50 | El logotipo del paquete. El autor trae uno |
 
-Solo dos importan a la vista: `Square150x150Logo` y `SplashScreen`. Los demás existen porque el
-manifiesto los nombra y el empaquetado los indexa.
+Los dos primeros son los que importan. Tres cosas en las que es fácil equivocarse:
 
-## Cómo hacerlos
+- **Medidas exactas.** La consola no los reescala por ti; una medida rara sale recortada o con bordes.
+- **PNG, con transparencia de verdad donde la quieras.** `BackgroundColor` en el manifiesto es `transparent`: por lo que sea
+  transparente en tu imagen se ve el panel de la consola.
+- **Sin textos dentro del archivo.** Un PNG sacado con una herramienta de capturas puede llevar una ruta o el nombre del equipo, que
+  es una cosa rara de entregar junto con una imagen.
 
-Con cualquier editor de imágenes. Tres cosas que es fácil equivocar:
-
-- **PNG, con transparencia de verdad donde la quieras.** El `BackgroundColor` del manifiesto es
-  `transparent`, así que por donde tu imagen sea transparente se ve el panel de la consola.
-- **Los `.scale-200` son otra imagen al doble de tamaño**, no el mismo archivo renombrado.
-  `makepri` los indexa como alternativas y la consola elige según la pantalla.
-- **Las medidas exactas.** La consola no te las reescala: una medida rara sale recortada o con
-  márgenes.
-
-No les metas EXIF ni fragmentos de texto. Un PNG exportado por una herramienta de capturas puede
-llevar dentro una ruta o el nombre de una máquina, que es una cosa rara que publicar junto a una
-imagen.
+Para volver a las del autor, `git -C C:\smash64\game checkout -- uwp/Assets`, y aparta las que añadiste.
